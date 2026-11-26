@@ -19,7 +19,16 @@ end
 
 -- @param direction: string (h, j, k, l)
 local function at_edge(direction)
-  return vim.fn.winnr() == vim.fn.winnr(direction)
+  local win = vim.api.nvim_get_current_win()
+  local cfg = vim.api.nvim_win_get_config(win)
+  local anchor = cfg.win
+  if cfg.relative == "win" and anchor and vim.api.nvim_win_is_valid(anchor) then
+    win = anchor
+  end
+
+  return vim.api.nvim_win_call(win, function()
+    return vim.fn.winnr() == vim.fn.winnr(direction)
+  end)
 end
 
 local function wezterm_exec(cmd)
